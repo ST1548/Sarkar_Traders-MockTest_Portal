@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarkar Traders | Mock Test Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Sarkar Traders • Mock Test Portal</div>
+    <div id="topbar-meta" class="meta"></div>
+  </header>
+
+  <main class="container">
+    <!-- 1. ADMIN DASHBOARD -->
+    <section id="admin-view" class="view active">
+      <h1>Admin Dashboard</h1>
+      <div class="grid-2">
+        <!-- Test Configuration -->
+        <div class="card">
+          <h2>1. Link Google Sheet & Configure Test</h2>
+          <label>
+            Student Mock Test Sheet (Published CSV URL)
+            <input type="url" id="questions-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv" />
+          </label>
+          <label>
+            Teacher Answer Key Sheet (Published CSV URL)
+            <input type="url" id="answers-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv" />
+          </label>
+          <div class="btn-row">
+            <button id="load-sheet-btn" class="btn primary">Load & Merge Sheets</button>
+            <button id="load-demo-btn" class="btn secondary">Load Sample Questions</button>
+          </div>
+          <p id="sheet-status" class="hint"></p>
+
+          <hr />
+
+          <label>
+            Test Title
+            <input type="text" id="test-title" value="Sarkar Traders Stock Market Mock Test" />
+          </label>
+          <label>
+            Time Duration (Minutes)
+            <input type="number" id="test-duration" min="1" value="15" />
+          </label>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="apply-same-marks" checked />
+            <label for="apply-same-marks">Apply same marks for all questions</label>
+          </div>
+          <label id="global-marks-wrap">
+            Marks per Question
+            <input type="number" id="global-marks" min="1" value="1" />
+          </label>
+
+          <button id="generate-link-btn" class="btn success full-width">Generate & Share Student Link</button>
+          <p id="link-status" class="hint"></p>
+          <div id="share-box" class="share-box hidden">
+            <input type="text" id="share-url" readonly />
+            <button id="copy-link-btn" class="btn primary">Copy</button>
+          </div>
+        </div>
+
+        <!-- Live Student Monitor -->
+        <div class="card">
+          <h2>2. Live Student Monitor</h2>
+          <p class="hint">
+            See active students and the options they select in real time.
+            <em>(Uses BroadcastChannel/localStorage in local mode; add Firebase config in <code>app.js</code> for cross-device live tracking.)</em>
+          </p>
+          <div id="live-students-container" class="live-grid">
+            <p class="empty-state">No students have joined yet. Open the shared link in a new tab to preview.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loaded Questions Preview & Individual Marks -->
+      <div class="card">
+        <h2>Loaded Questions (<span id="q-count">0</span>)</h2>
+        <div id="admin-questions-list" class="questions-preview"></div>
+      </div>
+    </section>
+
+    <!-- 2. STUDENT LOGIN -->
+    <section id="student-login-view" class="view">
+      <div class="card narrow center">
+        <h1 id="student-test-title">Mock Test</h1>
+        <p id="student-test-info" class="hint"></p>
+        <p id="student-load-status" class="hint"></p>
+        <label>
+          Enter Your Full Name
+          <input type="text" id="student-name-input" placeholder="e.g., Rahul Sharma" required />
+        </label>
+        <button id="start-test-btn" class="btn primary full-width">Start Test</button>
+      </div>
+    </section>
+
+    <!-- 3. STUDENT TEST INTERFACE -->
+    <section id="student-test-view" class="view">
+      <div class="test-header card">
+        <div>
+          <strong id="active-test-title">Mock Test</strong>
+          <div class="hint">Student: <span id="active-student-name"></span></div>
+        </div>
+        <div class="timer-box">
+          Time Left: <span id="timer-display">00:00</span>
+        </div>
+      </div>
+
+      <div class="test-layout">
+        <!-- Question Area -->
+        <div class="card question-panel">
+          <div class="q-meta">
+            <span>Question <strong id="current-q-num">1</strong> of <span id="total-q-num">0</span></span>
+            <div>
+              <span class="badge section-badge" id="current-q-section">General</span>
+              <span class="badge">Marks: <span id="current-q-marks">0</span></span>
+            </div>
+          </div>
+          <h2 id="question-text"></h2>
+          <div id="options-container" class="options-list"></div>
+
+          <div class="nav-actions">
+            <button id="prev-btn" class="btn secondary">Previous</button>
+            <button id="skip-btn" class="btn warning">Skip / Clear</button>
+            <button id="next-btn" class="btn primary">Next</button>
+            <button id="submit-test-btn" class="btn success">Submit Test</button>
+          </div>
+        </div>
+
+        <!-- Question Palette -->
+        <aside class="card palette-panel">
+          <h3>Question Navigator</h3>
+          <div id="question-palette" class="palette-grid"></div>
+          <div class="legend">
+            <span><i class="dot answered"></i> Answered</span>
+            <span><i class="dot skipped"></i> Skipped</span>
+            <span><i class="dot current"></i> Current</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. RESULT SCREEN -->
+    <section id="result-view" class="view">
+      <div class="card narrow center">
+        <h1 id="result-heading">Test Submitted!</h1>
+        <p id="result-reason" class="hint"></p>
+        <div class="score-circle">
+          <span id="final-score">0</span>
+          <small>/ <span id="max-score">0</span></small>
+        </div>
+        <div class="result-stats">
+          <div><strong id="stat-correct">0</strong> Correct</div>
+          <div><strong id="stat-wrong">0</strong> Wrong</div>
+          <div><strong id="stat-skipped">0</strong> Skipped</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Answer Review & Explanations</h2>
+        <div id="review-container" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
